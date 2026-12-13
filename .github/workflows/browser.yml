@@ -10,6 +10,11 @@ on:
           - '300'
         required: true
         default: '8'
+      safari_host:
+        description: Standard runner image for Safari
+        type: choice
+        options: [macos-15-intel, macos-26]
+        default: macos-15-intel
       browser:
         description: Browser
         type: choice
@@ -25,8 +30,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [safari, chrome]
-    runs-on: ${{ matrix.browser == 'safari' && 'macos-15-intel' || 'macos-15' }}
+        safari_host:
+        description: Standard runner image for Safari
+        type: choice
+        options: [macos-15-intel, macos-26]
+        default: macos-15-intel
+      browser: [safari, chrome]
+    runs-on: ${{ matrix.browser == 'safari' && inputs.safari_host || 'macos-15' }}
     timeout-minutes: 44
     name: Native ${{ matrix.browser }}
     steps:
