@@ -30,12 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        safari_host:
-        description: Standard runner image for Safari
-        type: choice
-        options: [macos-15-intel, macos-26]
-        default: macos-15-intel
-      browser: [safari, chrome]
+        browser: [safari, chrome]
     runs-on: ${{ matrix.browser == 'safari' && inputs.safari_host || 'macos-15' }}
     timeout-minutes: 44
     name: Native ${{ matrix.browser }}
