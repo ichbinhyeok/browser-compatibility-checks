@@ -6,10 +6,10 @@ on:
         description: Synthetic scan size
         type: choice
         options:
-          - '3'
+          - '8'
           - '300'
         required: true
-        default: '3'
+        default: '8'
       browser:
         description: Browser
         type: choice
