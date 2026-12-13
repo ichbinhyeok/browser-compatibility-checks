@@ -48,7 +48,7 @@ jobs:
             /usr/bin/safaridriver --version
           fi
           python3 -m venv "$RUNNER_TEMP/browser-env"
-          "$RUNNER_TEMP/browser-env/bin/pip" --disable-pip-version-check -q install selenium==4.40.0 PyMuPDF==1.26.7 openpyxl==3.1.5 cryptography==49.0.0
+          "$RUNNER_TEMP/browser-env/bin/pip" --disable-pip-version-check -q install selenium==4.40.0 PyMuPDF==1.26.7 openpyxl==3.1.5 --only-binary=cryptography cryptography==48.0.1
       - name: Verify browser recovery and downloads
         if: inputs.browser == 'both' || inputs.browser == matrix.browser
         env:
