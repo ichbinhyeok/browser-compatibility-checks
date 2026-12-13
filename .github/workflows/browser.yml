@@ -7,6 +7,7 @@ on:
         type: choice
         options:
           - '8'
+          - '70'
           - '300'
         required: true
         default: '8'
@@ -47,13 +48,14 @@ jobs:
             /usr/bin/safaridriver --version
           fi
           python3 -m venv "$RUNNER_TEMP/browser-env"
-          "$RUNNER_TEMP/browser-env/bin/pip" --disable-pip-version-check -q install selenium==4.40.0 PyMuPDF==1.26.7 openpyxl==3.1.5
+          "$RUNNER_TEMP/browser-env/bin/pip" --disable-pip-version-check -q install selenium==4.40.0 PyMuPDF==1.26.7 openpyxl==3.1.5 cryptography==49.0.0
       - name: Verify browser recovery and downloads
         if: inputs.browser == 'both' || inputs.browser == matrix.browser
         env:
           QA_TEST: ${{ secrets.QA_TEST }}
           QA_ORIGIN: ${{ secrets.QA_ORIGIN }}
           QA_MODULE_HASHES: ${{ secrets.QA_MODULE_HASHES }}
+          QA_RELAY: ${{ secrets.QA_RELAY }}
           QA_BROWSER: ${{ matrix.browser }}
           QA_PAGES: ${{ inputs.pages }}
         run: |
