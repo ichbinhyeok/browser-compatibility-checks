@@ -1,0 +1,57 @@
+name: Browser compatibility
+on:
+  workflow_dispatch:
+    inputs:
+      pages:
+        description: Synthetic scan size
+        type: choice
+        options:
+          - '3'
+          - '300'
+        required: true
+        default: '3'
+      browser:
+        description: Browser
+        type: choice
+        options:
+          - both
+          - safari
+          - chrome
+        required: true
+        default: both
+permissions: {}
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [safari, chrome]
+    runs-on: macos-15
+    timeout-minutes: 44
+    name: Native ${{ matrix.browser }}
+    steps:
+      - name: Prepare the browser
+        if: inputs.browser == 'both' || inputs.browser == matrix.browser
+        env:
+          QA_BROWSER: ${{ matrix.browser }}
+        run: |
+          sw_vers
+          uname -m
+          if [ "$QA_BROWSER" = safari ]; then
+            sudo /usr/bin/safaridriver --enable
+            /usr/bin/safaridriver -v
+          fi
+          python3 -m venv "$RUNNER_TEMP/browser-env"
+          "$RUNNER_TEMP/browser-env/bin/pip" --disable-pip-version-check -q install selenium==4.40.0 PyMuPDF==1.26.7 openpyxl==3.1.5
+      - name: Verify browser recovery and downloads
+        if: inputs.browser == 'both' || inputs.browser == matrix.browser
+        env:
+          QA_TEST: ${{ secrets.QA_TEST }}
+          QA_ORIGIN: ${{ secrets.QA_ORIGIN }}
+          QA_MODULE_HASHES: ${{ secrets.QA_MODULE_HASHES }}
+          QA_BROWSER: ${{ matrix.browser }}
+          QA_PAGES: ${{ inputs.pages }}
+        run: |
+          "$RUNNER_TEMP/browser-env/bin/python" -c 'import base64,os,pathlib; pathlib.Path(os.environ["RUNNER_TEMP"],"check.py").write_bytes(base64.b64decode(os.environ["QA_TEST"]))'
+          unset QA_TEST
+          "$RUNNER_TEMP/browser-env/bin/python" -u "$RUNNER_TEMP/check.py" "$QA_BROWSER" "$QA_PAGES"
